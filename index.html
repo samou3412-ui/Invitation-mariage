@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6f5038">
+<title>Yasmine &amp; Oussama — Invitation</title>
+<style>
+:root{--brown:#6f5038;--dark:#3e2b20;--cream:#f7f0e6;--gold:#b28a55;--soft:#e9dcc9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#fffaf2 0,#eee1cf 55%,#dfcbb1 100%);color:var(--dark);font-family:Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;padding:22px}
+.card{width:min(100%,520px);background:rgba(255,250,242,.94);border:1px solid #c7a77e;outline:1px solid rgba(178,138,85,.35);outline-offset:7px;padding:42px 25px 34px;text-align:center;position:relative;box-shadow:0 18px 55px #4c321b22}
+.card:before,.card:after{content:"❧";position:absolute;color:var(--gold);font-size:34px}
+.card:before{top:12px;left:16px}.card:after{right:16px;bottom:8px;transform:rotate(180deg)}
+.kicker{letter-spacing:4px;text-transform:uppercase;font:11px Arial,sans-serif;color:var(--gold)}
+h1{font-size:clamp(38px,10vw,58px);font-weight:normal;line-height:1.12;margin:18px 0 8px;color:var(--brown)}
+.amp{color:var(--gold);font-style:italic}
+.arabic{font-size:23px;color:var(--brown);margin:6px 0 22px;direction:rtl}
+.rule{width:90px;height:1px;background:var(--gold);margin:20px auto}
+.invite{font-size:18px;line-height:1.7;margin:0 auto;max-width:390px}
+.date{font-size:25px;letter-spacing:2px;color:var(--brown);margin:23px 0 5px}
+.year{font:12px Arial,sans-serif;letter-spacing:4px;color:var(--gold)}
+.note{font-size:14px;line-height:1.7;margin:22px auto 24px;max-width:360px;color:#735b47}
+.actions{display:flex;flex-direction:column;gap:11px;max-width:280px;margin:0 auto}
+a.btn,button.btn{display:block;border:1px solid var(--brown);background:var(--brown);color:#fffaf2;padding:13px 18px;text-decoration:none;font:13px Arial,sans-serif;letter-spacing:1px;cursor:pointer}
+button.secondary{background:transparent;color:var(--brown)}
+a.btn:active,button.btn:active{transform:scale(.99)}
+.footer{font:10px Arial,sans-serif;letter-spacing:2px;color:#9b7956;margin-top:25px}
+@media(min-width:520px){.card{padding:48px 42px 40px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="kicker">Invitation au mariage</div>
+  <h1>Yasmine <span class="amp">&amp;</span><br>Oussama</h1>
+  <div class="arabic">ياسمين و أسامة</div>
+  <div class="rule"></div>
+  <p class="invite">Ont le plaisir de vous inviter à célébrer avec eux le plus beau jour de leur vie.</p>
+  <div class="date">25 DÉCEMBRE</div>
+  <div class="year">2026</div>
+  <div class="rule"></div>
+  <p class="note">Votre présence et vos vœux rendront cette journée encore plus belle.<br>Nous serons heureux de partager ce moment avec vous.</p>
+  <div class="actions">
+    <a class="btn" href="https://maps.app.goo.gl/f2SoVsvE8YJBw67YA?g_st=ac" target="_blank" rel="noopener">Voir l’emplacement</a>
+    <button class="btn secondary" id="musicBtn" type="button">♫ Écouter la musique</button>
+  </div>
+  <div class="footer">AVEC AMOUR · 25.12.2026</div>
+</main>
+<script>
+/* La musique est générée dans le navigateur : aucun fichier audio externe.
+   Il faut toucher le bouton, car les téléphones bloquent souvent la lecture automatique. */
+let ctx, playing=false, timers=[];
+const btn=document.getElementById('musicBtn');
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,783.99,698.46,523.25,587.33,659.25,587.33];
+function playNote(freq,start,duration){
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type='sine'; osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(.10,start+.08);
+  gain.gain.exponentialRampToValueAtTime(.001,start+duration);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(start); osc.stop(start+duration+.03);
+}
+btn.addEventListener('click',async()=>{
+  if(playing){timers.forEach(clearInterval);timers=[];playing=false;btn.textContent='♫ Écouter la musique';if(ctx)await ctx.suspend();return;}
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContext){btn.textContent='Musique non disponible';return;}
+  ctx=ctx||new AudioContext();await ctx.resume();playing=true;btn.textContent='Ⅱ Arrêter la musique';
+  let i=0;
+  const playPhrase=()=>{const now=ctx.currentTime;for(let j=0;j<melody.length;j++)playNote(melody[j],now+j*.42,.65);};
+  playPhrase();timers.push(setInterval(playPhrase,melody.length*420));
+});
+</script>
+</body>
+</html>
