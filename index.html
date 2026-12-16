@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eee0cc">
+  <meta name="description" content="Invitation au mariage de Yasmine & Oussama — 25 décembre 2026.">
+  <title>Yasmine & Oussama — Invitation de mariage</title>
+  <style>
+    :root { --cream:#f5ecdf; --paper:#fffaf2; --brown:#59331f; --gold:#b38a50; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--brown); font-family:Georgia,'Times New Roman',serif;
+      background:radial-gradient(ellipse at top,#fffaf2 0%,#eee0cc 55%,#dfc9aa 100%); }
+    .wrap { width:min(100% - 28px,760px); margin:0 auto; padding:28px 0 36px; text-align:center; }
+    .eyebrow { letter-spacing:.18em; text-transform:uppercase; font-size:.72rem; color:#89613b; margin:0 0 15px; }
+    h1 { font-size:clamp(2rem,8vw,3.6rem); font-weight:normal; margin:0 0 6px; color:#603820; }
+    .arabic { font-size:clamp(1.4rem,5vw,2rem); margin:0 0 20px; }
+    .frame { padding:10px; border:1px solid rgba(116,76,42,.45); border-radius:5px; background:rgba(255,250,242,.62); box-shadow:0 12px 35px rgba(76,45,23,.16); }
+    .invite { display:block; width:100%; height:auto; border-radius:2px; }
+    .date { font-size:1.25rem; margin:20px 0 5px; }
+    .sub { margin:0 0 22px; color:#795638; }
+    .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+    a.btn,button.btn { appearance:none; border:1px solid #70472b; border-radius:999px; padding:13px 21px; min-width:190px;
+      background:#633b25; color:#fff8ee; text-decoration:none; font:600 .95rem Georgia,serif; cursor:pointer; box-shadow:0 5px 12px rgba(65,38,20,.12); }
+    button.btn.secondary { background:transparent; color:#633b25; }
+    .note { margin:18px auto 0; max-width:480px; font-size:.83rem; line-height:1.5; color:#826344; }
+    footer { margin-top:28px; font-size:.9rem; color:#795638; }
+    @media (min-width:700px) { .frame { padding:14px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">Une journée, un amour, une célébration</p>
+    <h1>Yasmine &amp; Oussama</h1>
+    <p class="arabic" lang="ar" dir="rtl">ياسمين و أسامة</p>
+    <div class="frame">
+      <img class="invite" src="invitation.png" alt="Invitation de mariage de Yasmine et Oussama, le 25 décembre 2026">
+    </div>
+    <p class="date">25 décembre 2026</p>
+    <p class="sub">Nous serons heureux de partager ce moment avec vous.</p>
+    <div class="actions">
+      <button class="btn" id="musicBtn" type="button">♫ Écouter la musique</button>
+      <a class="btn" href="https://maps.app.goo.gl/f2SoVsvE8YJBw67YA?g_st=ac" target="_blank" rel="noopener">⌖ Voir l’emplacement</a>
+    </div>
+    <p class="note">Appuyez sur « Écouter la musique » pour lancer une douce mélodie instrumentale. Vous pouvez la mettre en pause à tout moment.</p>
+    <footer>Avec tout notre amour · ياسمين &amp; أسامة</footer>
+  </main>
+<script>
+(() => {
+  const button = document.getElementById('musicBtn');
+  let ctx = null, timer = null, playing = false, step = 0, master = null;
+  // Petite mélodie originale, créée par le navigateur (aucun fichier musical externe).
+  const melody = [523.25,659.25,783.99,659.25,587.33,659.25,698.46,587.33,
+                  523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25];
+  function note(freq, start, duration, volume) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain); gain.connect(master);
+    osc.start(start); osc.stop(start + duration + 0.03);
+  }
+  function tick() {
+    if (!playing) return;
+    const now = ctx.currentTime;
+    const f = melody[step % melody.length];
+    note(f, now, 0.72, 0.12);
+    note(f / 2, now, 0.95, 0.045);
+    if (step % 4 === 0) note(melody[(step + 4) % melody.length] / 2, now + 0.02, 1.1, 0.025);
+    step++;
+  }
+  async function toggle() {
+    if (!playing) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) { button.textContent = 'Musique non disponible sur ce navigateur'; return; }
+      if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.65; master.connect(ctx.destination); }
+      await ctx.resume(); playing = true; tick(); timer = setInterval(tick, 620);
+      button.textContent = 'Ⅱ Mettre la musique en pause';
+    } else {
+      playing = false; clearInterval(timer); timer = null;
+      if (ctx) await ctx.suspend();
+      button.textContent = '♫ Écouter la musique';
+    }
+  }
+  button.addEventListener('click', toggle);
+})();
+</script>
+</body>
+</html>
